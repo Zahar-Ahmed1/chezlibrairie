@@ -1,8 +1,20 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ProductService } from '../../services/product.service';
-import { Product } from '../../models/product.model';
+
+interface Product {
+  id: number;
+  name: string;
+  category: string;
+  description: string;
+  price: number;
+  originalPrice?: number;
+  discount?: number;
+  rating: number;
+  reviews: number;
+  stock: number;
+  badge?: 'promo' | 'best-seller' | 'new';
+}
 
 @Component({
   selector: 'app-produits',
@@ -11,75 +23,82 @@ import { Product } from '../../models/product.model';
   templateUrl: './produits.component.html',
   styleUrl: './produits.component.css'
 })
-export class ProduitsComponent implements OnInit {
-  products: Product[] = [];
-  filteredProducts: Product[] = [];
-  categories: string[] = [];
-  selectedCategory: string = 'all';
+export class ProduitsComponent {
   searchQuery: string = '';
   sortBy: string = 'name';
-  loading = true;
+  selectedCategory: string = 'all';
+  loading: boolean = false;
+  
+  categories: string[] = ['Cahiers', 'Stylos', 'Cartables', 'Fournitures', 'Accessoires'];
+  
+  filteredProducts: Product[] = [
+    {
+      id: 1,
+      name: 'Cahier 96 pages',
+      category: 'Cahiers',
+      description: 'Cahier de qualité avec pages lignées',
+      price: 3.50,
+      rating: 4.5,
+      reviews: 128,
+      stock: 150,
+      badge: 'best-seller'
+    },
+    {
+      id: 2,
+      name: 'Stylo bille bleu',
+      category: 'Stylos',
+      description: 'Stylo bille pour écriture fluide',
+      price: 1.20,
+      originalPrice: 1.50,
+      discount: 20,
+      rating: 4.2,
+      reviews: 89,
+      stock: 200,
+      badge: 'promo'
+    },
+    {
+      id: 3,
+      name: 'Cartable scolaire',
+      category: 'Cartables',
+      description: 'Cartable robuste avec compartiments',
+      price: 45.00,
+      rating: 4.8,
+      reviews: 67,
+      stock: 75,
+      badge: 'new'
+    },
+    {
+      id: 4,
+      name: 'Gomme efface',
+      category: 'Fournitures',
+      description: 'Gomme efface haute qualité',
+      price: 0.80,
+      rating: 4.0,
+      reviews: 45,
+      stock: 300
+    }
+  ];
 
-  constructor(private productService: ProductService) {}
-
-  ngOnInit() {
-    this.loadProducts();
+  searchProducts(): void {
+    // Implémentation de la recherche
+    console.log('Recherche:', this.searchQuery);
   }
 
-  loadProducts() {
-    this.loading = true;
-    this.products = this.productService.getProducts();
-    this.filteredProducts = [...this.products];
-    this.categories = this.productService.getCategories();
-    this.loading = false;
+  sortProducts(): void {
+    // Implémentation du tri
+    console.log('Tri par:', this.sortBy);
   }
 
-  filterByCategory(category: string) {
+  filterByCategory(category: string): void {
     this.selectedCategory = category;
-    this.applyFilters();
+    console.log('Filtre par catégorie:', category);
   }
 
-  searchProducts() {
-    this.applyFilters();
+  viewProduct(product: Product): void {
+    console.log('Voir le produit:', product);
   }
 
-  sortProducts() {
-    this.filteredProducts.sort((a, b) => {
-      switch (this.sortBy) {
-        case 'name':
-          return a.name.localeCompare(b.name);
-        case 'price-low':
-          return a.price - b.price;
-        case 'price-high':
-          return b.price - a.price;
-        case 'rating':
-          return b.rating - a.rating;
-        default:
-          return 0;
-      }
-    });
-  }
-
-  applyFilters() {
-    let filtered = [...this.products];
-
-    if (this.selectedCategory !== 'all') {
-      filtered = filtered.filter(product => product.category === this.selectedCategory);
-    }
-
-    if (this.searchQuery.trim()) {
-      filtered = this.productService.searchProducts(this.searchQuery);
-    }
-
-    this.filteredProducts = filtered;
-    this.sortProducts();
-  }
-
-  addToCart(product: Product) {
-    console.log('Ajouté au panier:', product.name);
-  }
-
-  viewProduct(product: Product) {
-    console.log('Voir le produit:', product.name);
+  addToCart(product: Product): void {
+    console.log('Ajouter au panier:', product);
   }
 }
